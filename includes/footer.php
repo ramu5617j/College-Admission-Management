@@ -33,8 +33,8 @@ if (isset($_POST['sub'])) {
               <li>
                 <p><span class="fa fa-map-marker"></span> <?php echo $row['PageDescription']; ?></p>
               </li>
-              <li><a href="tel:+91-9795285894"><span class="fa fa-phone"></span> +91-<?php echo $row['MobileNumber']; ?></a></li>
-              <li><a href="mailto:siddiquizaid213@gmail.com" class="mail"><span class="fa fa-envelope-open-o"></span> <?php echo $row['Email']; ?></a></li><?php } ?>
+              <li><a href="tel:+91-9640591923"><span class="fa fa-phone"></span> +91-<?php echo $row['MobileNumber']; ?></a></li>
+              <li><a href="ramu5617j@gmail.com" class="mail"><span class="fa fa-envelope-open-o"></span> <?php echo $row['Email']; ?></a></li><?php } ?>
           </ul>
           <div class="main-social-footer-29">
             <a href="#facebook" class="facebook"><span class="fa fa-facebook"></span></a>
@@ -69,7 +69,7 @@ if (isset($_POST['sub'])) {
 
       </div>
       <div class="d-grid grid-col-2 bottom-copies">
-        <p class="copy-footer-29">Designed & Developed By Mohd. Zaid Siddiqui &amp; Faizan Hussain Rizvi</p>
+        <p class="copy-footer-29">Designed & Developed By Ramu Mesala </p>
         <br>
         <p class="copy-footer-29">© College Admission Management System. All rights reserved </p>
       </div>

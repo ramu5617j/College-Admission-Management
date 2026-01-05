@@ -73,6 +73,7 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
  <thead>
                 <tr>
                   <th>S.NO</th>
+                  <th>Application Number</th>
                   <th>Course Applied</th>
                   <th>First Name</th>
                   <th>Last Name</th>
@@ -84,7 +85,7 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
               </thead>
   <?php
             
-$ret=mysqli_query($con,"select tbladmapplications.CourseApplied,tbladmapplications.AdminStatus,tbladmapplications.ID as apid, tbluser.FirstName,tbluser.LastName,tbluser.MobileNumber,tbluser.Email from  tbladmapplications inner join tbluser on tbluser.ID=tbladmapplications.UserId");
+$ret=mysqli_query($con,"select tbladmapplications.ApplicationNumber,tbladmapplications.CourseApplied,tbladmapplications.AdminStatus,tbladmapplications.ID as apid, tbluser.FirstName,tbluser.LastName,tbluser.MobileNumber,tbluser.Email from  tbladmapplications inner join tbluser on tbluser.ID=tbladmapplications.UserId");
 $cnt=1;
 while ($row=mysqli_fetch_array($ret)) {
 
@@ -92,6 +93,7 @@ while ($row=mysqli_fetch_array($ret)) {
               
                 <tr>
                   <td><?php echo $cnt;?></td>
+                  <td><strong><?php echo $row['ApplicationNumber'] ?: 'N/A';?></strong></td>
                        <td><?php  echo $row['CourseApplied'];?></td>
                   <td><?php  echo $row['FirstName'];?></td>
                   <td><?php  echo $row['LastName'];?></td>

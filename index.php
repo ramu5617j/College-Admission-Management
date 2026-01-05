@@ -9,18 +9,20 @@ error_reporting(0);
 
 <head>
 
-  <title>ARC || College Admission Management System||Home Page</title>
+  <title>VVIT || College Admission Management System||Home Page</title>
   <!-- web fonts -->
   <link href="//fonts.googleapis.com/css?family=Work+Sans:100,200,300,400,500,600,700,800,900&display=swap" rel="stylesheet">
   <!-- //web fonts -->
   <!-- Favicons -->
-  <link rel="icon" href="./assets/images/favicon/favicon.ico" type="image/x-icon" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images//favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images//favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images//favicon/favicon-16x16.png">
+  <link rel="icon" href="./assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png" type="image/x-icon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images//favicon/Gemini_Generated_Image_974frl974frl974f (1).png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images//favicon/Gemini_Generated_Image_974frl974frl974f (2).png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images//favicon/Gemini_Generated_Image_974frl974frl974f (3).png">
 
   <!-- Template CSS -->
   <link rel="stylesheet" href="assets/css/style-starter.css">
+  <!-- Custom Beautiful Theme -->
+  <link rel="stylesheet" href="assets/css/custom-theme.css">
 </head>
 
 <body>
@@ -38,7 +40,7 @@ error_reporting(0);
               <div class="banner-info">
                 <div class="container">
                   <div class="banner-info-bg mx-auto text-center">
-                    <h5>Better Education For A Better World</h5>
+                    <h5>ABSOLUTE DISCIPLINE AND ABSOLUTE EDUCATION</h5>
                     <a class="btn btn-secondary btn-theme2 mt-md-5 mt-4" href="contact.php">Contact Now</a>
                   </div>
 
@@ -69,20 +71,6 @@ error_reporting(0);
                   <div class="banner-info-bg mx-auto text-center">
                     <h5>Exceptional People, Exceptional Care</h5>
                     <a class="btn btn-secondary btn-theme2 mt-md-5 mt-4" href="contact.php">Contact Now</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </li>
-        </div>
-        <div class="item">
-          <li>
-            <div class="slider-info banner-view banner-top3 bg bg2" data-selector=".bg.bg2">
-              <div class="banner-info">
-                <div class="container">
-                  <div class="banner-info-bg mx-auto text-center">
-                    <h5>Explore The World Of Our Graduates</h5>
-                    <a class="btn btn-secondary btn-theme2 mt-md-5 mt-4" href="about.html">Read More</a>
                   </div>
                 </div>
               </div>
@@ -153,7 +141,7 @@ error_reporting(0);
             <a class="btn btn-secondary btn-theme2 mt-3" href="about.php"> Read More</a>
           </div>
           <div class="column ccont-left col-lg-6">
-            <img src="assets/images/g1.jpg" class="img-responsive" alt="">
+            <img src="assets/images/vvit2.jpg" class="img-responsive" alt="">
           </div>
         </div>
       </div>

@@ -10,9 +10,10 @@ if(isset($_POST['submit']))
   {
     $coursename=$_POST['coursename'];
     $coursedesc=$_POST['coursedesc'];
+    $seatlimit=$_POST['seatlimit'];
     $eid=$_GET['editid'];
      
-    $query=mysqli_query($con, "update  tblcourse set CourseName = '$coursename', CourseDescription='$coursedesc' where ID=$eid");
+    $query=mysqli_query($con, "update  tblcourse set CourseName = '$coursename', CourseDescription='$coursedesc', SeatLimit='$seatlimit' where ID=$eid");
     if ($query) {
     
     echo '<script>alert("Course has been Update.")</script>';
@@ -120,6 +121,11 @@ while ($row=mysqli_fetch_array($ret)) {
                           <div class="form-group">
 
    <textarea class="form-control white_bg" name="coursedesc"><?php echo $row['CourseDescription'];?></textarea>
+                          </div>
+                          <h5>Seat Limit
+                          </h5>
+                          <div class="form-group">
+  <input class="form-control white_bg" id="seatlimit" type="number" name="seatlimit" min="1" required value="<?php echo $row['SeatLimit'];?>" placeholder="Enter maximum number of seats">
                           </div>
                         </fieldset>
                       </div>

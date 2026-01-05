@@ -59,10 +59,10 @@ if (strlen($_SESSION['uid']==0)) {
   <div class="col-xl-12">
     <fieldset>
       <h5>Bank Details</h5>
-      <p>Bank Name: CANARA BANK</p>
-      <p>Beneficiary Name: Zaid Siddiqui</p>
-      <p>Account Number: 5319100304595</p>
-      <p>IFSC Code: CNRB0005319</p>
+      <p>Bank Name: UNION BANK OF INDIA</p>
+      <p>Beneficiary Name:RAMU MESALA</p>
+      <p>Account Number: 022312010000981</p>
+      <p>IFSC Code: UBIN0802239</p>
     </fieldset>
   </div>
 </div> 
@@ -70,7 +70,7 @@ if (strlen($_SESSION['uid']==0)) {
 
 <div class="row" style="margin-top: 2%">
   <div class="col-xl-12">
-    <img src="userimages/qr.png" alt="QR Code" width="200" height="200">
+    <img src="userimages/qr1.png" alt="QR Code" width="200" height="200">
   </div>
 </div>
 

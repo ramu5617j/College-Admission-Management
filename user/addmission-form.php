@@ -6,11 +6,55 @@ if (strlen($_SESSION['uid']==0)) {
   header('location:logout.php');
   } else{
 
+// Function to generate application number
+function generateApplicationNumber($con) {
+    $year = date('Y');
+    $prefix = 'VVIT-' . $year . '-';
+    
+    // Get the next sequence number for this year
+    $query = mysqli_query($con, "SELECT MAX(CAST(SUBSTRING(ApplicationNumber, 10) AS UNSIGNED)) as max_num FROM tbladmapplications WHERE ApplicationNumber LIKE '$prefix%'");
+    $result = mysqli_fetch_array($query);
+    $next_num = ($result['max_num'] ?: 0) + 1;
+    
+    return $prefix . str_pad($next_num, 5, '0', STR_PAD_LEFT);
+}
+
  // Coding for form Submission  
 if(isset($_POST['submit']))
   {
     $uid=$_SESSION['uid'];
     $coursename=$_POST['coursename'];
+    
+    // Check seat availability for the selected course (only if SeatLimit column exists)
+    // This check is optional and won't block submission if it fails
+    // Check if SeatLimit column exists by trying to query it
+    $checkColumnQuery = @mysqli_query($con, "SHOW COLUMNS FROM tblcourse LIKE 'SeatLimit'");
+    $columnExists = ($checkColumnQuery !== false && mysqli_num_rows($checkColumnQuery) > 0);
+    
+    if ($columnExists) {
+        $courseQuery = @mysqli_query($con, "SELECT SeatLimit FROM tblcourse WHERE CourseName = '$coursename'");
+        
+        if ($courseQuery !== false) {
+            $courseData = mysqli_fetch_array($courseQuery);
+            
+            // Check if seat limit is set and not null
+            if ($courseData && isset($courseData['SeatLimit']) && $courseData['SeatLimit'] !== null && $courseData['SeatLimit'] > 0) {
+                // Count existing applications for this course
+                $appCountQuery = @mysqli_query($con, "SELECT COUNT(*) as total FROM tbladmapplications WHERE CourseApplied = '$coursename'");
+                if ($appCountQuery !== false) {
+                    $appCountData = mysqli_fetch_array($appCountQuery);
+                    $currentApplications = $appCountData['total'];
+                    
+                    // Check if seats are available
+                    if ($currentApplications >= $courseData['SeatLimit']) {
+                        echo '<script>alert("Sorry, all seats for this course are full. Please select another course.")</script>';
+                        echo "<script>window.location.href ='addmission-form.php'</script>";
+                        exit;
+                    }
+                }
+            }
+        }
+    }
     $fathername=$_POST['fathername'];
     $mothername=$_POST['mothername'];
     $dob=$_POST['dob'];
@@ -27,22 +71,12 @@ if(isset($_POST['submit']))
     $ssecyop=$_POST['12thpyear'];
     $ssecper=$_POST['12thpercentage'];
     $ssecstream=$_POST['12thstream'];
-    $grauni=$_POST['graduation'];
-    $grayop=$_POST['graduationpyeaer'];
-    $graper=$_POST['graduationpercentage'];
-    $grastream=$_POST['graduationstream'];
-    $pguni=$_POST['postgraduation'];
-    $pgyop=$_POST['pgpyear'];
-    $pgper=$_POST['pgpercentage'];
-    $pgstream=$_POST['pgstream'];
     $dec=$_POST['declaration'];
     $sign=$_POST['signature'];
     $upic=$_FILES["userpic"]["name"];
     $tc=$_FILES["tcimage"]["name"];
         $tenmarksheet=$_FILES["hscimage"]["name"];
         $twlevemaksheet=$_FILES["sscimage"]["name"];
-        $gramarksheet=$_FILES["graimage"]["name"];
-        $pgmarksheet=$_FILES["pgraimage"]["name"];
     
 $extension = substr($upic,strlen($upic)-4,strlen($upic));
 $extensiontc = substr($tc,strlen($tc)-4,strlen($tc));
@@ -75,29 +109,42 @@ $userpic=md5($upic).$extension;
 $tc=md5($tc).$extensiontc;
 $tm=md5($tenmarksheet).$extensiontm;
 $twm=md5($twlevemaksheet).$extensiontwm;
-if($gramarkshee!=""){
-$gra=md5($gramarksheet).$extensiongra;
-} else { $gra="";}
-
-if($pgmarksheet!=""){
-$pgra=md5($pgmarksheet).$extensionpgra;
-} else { $pgra="";}
 move_uploaded_file($_FILES["tcimage"]["tmp_name"],"userdocs/".$tc);
      move_uploaded_file($_FILES["hscimage"]["tmp_name"],"userdocs/".$tm);
      move_uploaded_file($_FILES["sscimage"]["tmp_name"],"userdocs/".$twm);
-     move_uploaded_file($_FILES["graimage"]["tmp_name"],"userdocs/".$gra);
-     move_uploaded_file($_FILES["pgraimage"]["tmp_name"],"userdocs/".$pgra);
      move_uploaded_file($_FILES["userpic"]["tmp_name"],"userimages/".$userpic);
-    $query=mysqli_query($con,"insert into tbladmapplications(UserId,CourseApplied,FatherName,MotherName,DOB,Nationality,Gender,Category,CorrespondenceAdd,PermanentAdd,SecondaryBoard,SecondaryBoardyop,SecondaryBoardper,SecondaryBoardstream,SSecondaryBoard,SSecondaryBoardyop,SSecondaryBoardper,SSecondaryBoardstream,GraUni,GraUniyop,GraUnidper,GraUnistream,PGUni,PGUniyop,PGUniper,PGUnistream,Signature,UserPic,TransferCertificate,TenMarksheeet,TwelveMarksheet,GraduationCertificate,PostgraduationCertificate) value('$uid','$coursename','$fathername','$mothername','$dob','$nationality','$gender','$category','$coradd','$peradd','$secboard','$secyop','$secper','$secstream','$ssecboard','$ssecyop','$ssecper','$ssecstream','$grauni','$grayop','$graper','$grastream','$pguni','$pgyop','$pgper','$pgstream','$sign','$userpic','$tc','$tm','$twm','$gra','$pgra')");
-    if ($query) {
     
-    echo '<script>alert("Data has been added successfully.")</script>';
-    echo "<script>window.location.href ='addmission-form.php'</script>";
-  }
-  else
+    // Generate application number (only if ApplicationNumber column exists)
+    $app_number = '';
+    $checkAppNumColumn = @mysqli_query($con, "SHOW COLUMNS FROM tbladmapplications LIKE 'ApplicationNumber'");
+    $appNumColumnExists = ($checkAppNumColumn !== false && mysqli_num_rows($checkAppNumColumn) > 0);
+    
+    if ($appNumColumnExists) {
+        $app_number = generateApplicationNumber($con);
+        $insertQuery = "insert into tbladmapplications(ApplicationNumber,UserId,CourseApplied,FatherName,MotherName,DOB,Nationality,Gender,Category,CorrespondenceAdd,PermanentAdd,SecondaryBoard,SecondaryBoardyop,SecondaryBoardper,SecondaryBoardstream,SSecondaryBoard,SSecondaryBoardyop,SSecondaryBoardper,SSecondaryBoardstream,Signature,UserPic,TransferCertificate,TenMarksheeet,TwelveMarksheet) value('$app_number','$uid','$coursename','$fathername','$mothername','$dob','$nationality','$gender','$category','$coradd','$peradd','$secboard','$secyop','$secper','$secstream','$ssecboard','$ssecyop','$ssecper','$ssecstream','$sign','$userpic','$tc','$tm','$twm')";
+    } else {
+        // Fallback: insert without ApplicationNumber if column doesn't exist
+        $insertQuery = "insert into tbladmapplications(UserId,CourseApplied,FatherName,MotherName,DOB,Nationality,Gender,Category,CorrespondenceAdd,PermanentAdd,SecondaryBoard,SecondaryBoardyop,SecondaryBoardper,SecondaryBoardstream,SSecondaryBoard,SSecondaryBoardyop,SSecondaryBoardper,SSecondaryBoardstream,Signature,UserPic,TransferCertificate,TenMarksheeet,TwelveMarksheet) value('$uid','$coursename','$fathername','$mothername','$dob','$nationality','$gender','$category','$coradd','$peradd','$secboard','$secyop','$secper','$secstream','$ssecboard','$ssecyop','$ssecper','$ssecstream','$sign','$userpic','$tc','$tm','$twm')";
+    }
+    
+    $query=mysqli_query($con, $insertQuery);
+    if ($query) {
+        if ($appNumColumnExists && !empty($app_number)) {
+            echo '<script>alert("Application submitted successfully! Your Application Number is: ' . $app_number . '")</script>';
+        } else {
+            echo '<script>alert("Application submitted successfully!")</script>';
+        }
+        echo "<script>window.location.href ='addmission-form.php'</script>";
+    }
+    else
     {
-     echo '<script>alert("Something Went Wrong. Please try again.")</script>';
-         echo "<script>window.location.href ='addmission-form.php'</script>";
+        // Show more detailed error for debugging
+        $errorMsg = "Something Went Wrong. Please try again.";
+        if (mysqli_error($con)) {
+            $errorMsg .= " Error: " . mysqli_error($con);
+        }
+        echo '<script>alert("' . $errorMsg . '")</script>';
+        echo "<script>window.location.href ='addmission-form.php'</script>";
     }
 }
 }
@@ -111,6 +158,11 @@ move_uploaded_file($_FILES["tcimage"]["tmp_name"],"userdocs/".$tc);
   rel="stylesheet">
   <link href="https://maxcdn.icons8.com/fonts/line-awesome/1.1/css/line-awesome.min.css"
   rel="stylesheet">
+  <!-- Favicons -->
+  <link rel="icon" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png" type="image/x-icon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (2).png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (3).png">
 
      <style>
     .errorWrap {
@@ -171,72 +223,54 @@ while($row=mysqli_fetch_array($query)){
 <p style="font-size:16px; color:red" align="center">Your Admission Form already submitted.</p>
   <div  id="exampl">     
 <table class="table mb-0" border="1" width="100%">
-<tr>
-  <th>Applicant Name</th>
-  <td><?php echo $row['FirstName']." ".$row['LastName'];?></td>
-  <th>Registration Date</th>
-  <td><?php echo $row['CourseApplieddate'];?></td>
-</tr>
+ <tr>
+   <th>Application Number</th>
+   <td><strong><?php echo $row['ApplicationNumber'] ?: 'N/A';?></strong></td>
+   <th>Registration Date</th>
+   <td><?php echo $row['CourseApplieddate'];?></td>
+ </tr>
+ <tr>
+   <th>Applicant Name</th>
+   <td><?php echo $row['FirstName']." ".$row['LastName'];?></td>
+   <th>Course Applied</th>
+   <td><?php echo $row['CourseApplied'];?></td>
+ </tr>
 
-<tr>
-  <th>Course Applied</th>
-  <td><?php echo $row['CourseApplied'];?></td>
+ <tr>
   <th>Student Pic</th>
   <td><img src="userimages/<?php echo $row['UserPic'];?>" width="200" height="150"></td>
-</tr>
-<tr>
   <th>Father's Name</th>
   <td><?php echo $row['FatherName'];?></td>
+ </tr>
+<tr>
   <th>Mother's Name</th>
   <td><?php echo $row['MotherName'];?></td>
-</tr>
-<tr>
   <th>DOB</th>
   <td><?php echo $row['DOB'];?></td>
+</tr>
+<tr>
   <th>Nationality</th>
   <td><?php echo $row['Nationality'];?></td>
-</tr>
-<tr>
   <th>Gender</th>
   <td><?php echo $row['Gender'];?></td>
+</tr>
+<tr>
   <th>Category</th>
   <td><?php echo $row['Category'];?></td>
-</tr>
-<tr>
   <th>Correspondence Address</th>
   <td><?php echo $row['CorrespondenceAdd'];?></td>
+</tr>
+<tr>
   <th>Permanent Address</th>
   <td><?php echo $row['PermanentAdd'];?></td>
-</tr>
-<tr>
   <th>Transfer Certificate</th>
   <td><a href="userdocs/<?php echo $row['TransferCertificate'];?>" target="_blank">View File </a></td>
-
+</tr>
+<tr>
   <th>10th Marksheet</th>
   <td><a href="userdocs/<?php echo $row['TenMarksheeet'];?>" target="_blank">View File </a></td>
-</tr>
-<tr>
   <th>12th Marksheet</th>
   <td><a href="userdocs/<?php echo $row['TwelveMarksheet'];?>" target="_blank">View File </a></td>
-  <th>Graduation Certificate</th>
-  <td>
-<?php if($row['GraduationCertificate']==""){ ?>
-  NA
-<?php } else{ ?>
-    <a href="userdocs/<?php echo $row['GraduationCertificate'];?>" target="_blank">View File </a>
-<?php } ?>
-  </td>
-</tr>
-
-<tr>
-  <th>Post Graduation Certificate</th>
-  <td>
-<?php if($row['PostgraduationCertificate']==""){ ?>
-  NA
-<?php } else{ ?>
-    <a href="userdocs/<?php echo $row['PostgraduationCertificate'];?>" target="_blank">View File </a>
-<?php } ?>
-  </td>
 </tr>
 </table>
 <table class="table mb-0" border="1" width="100%" style="margin-top:1%">
@@ -259,20 +293,6 @@ while($row=mysqli_fetch_array($query)){
    <td><?php echo $row['SSecondaryBoardyop'];?></td>
    <td><?php echo $row['SSecondaryBoardper'];?></td>
     <td><?php echo $row['SSecondaryBoardstream'];?></td>
-</tr>
-<tr>
-  <th>Graduation</th>
-  <td><?php echo $row['GraUni'];?></td>
-  <td><?php echo $row['GraUniyop'];?></td>
-  <td><?php echo $row['GraUnidper'];?></td>
-  <td><?php echo $row['GraUnistream'];?></td>
-</tr>
-<tr>
-  <th>Post Graduation</th>
-  <td><?php echo $row['PGUni'];?></td>
-  <td><?php echo $row['PGUniyop'];?></td>
-  <td><?php echo $row['PGUniper'];?></td>
-  <td><?php echo $row['PGUnistream'];?></td>
 </tr>
 
 </table>
@@ -352,10 +372,33 @@ if ($row['AdminStatus']==""){
       <?php $query=mysqli_query($con,"select * from tblcourse");
               while($row=mysqli_fetch_array($query))
               {
+                  // Check seat availability for each course (only if SeatLimit column exists)
+                  $courseName = $row['CourseName'];
+                  $isFull = false;
+                  $seatInfo = '';
+                  
+                  // Check if SeatLimit column exists in the result
+                  if (isset($row['SeatLimit']) && $row['SeatLimit'] !== null && $row['SeatLimit'] > 0) {
+                      $appCountQuery = mysqli_query($con, "SELECT COUNT(*) as total FROM tbladmapplications WHERE CourseApplied = '$courseName'");
+                      if ($appCountQuery !== false) {
+                          $appCountData = mysqli_fetch_array($appCountQuery);
+                          $currentApplications = $appCountData['total'];
+                          $seatLimit = $row['SeatLimit'];
+                          
+                          if ($currentApplications >= $seatLimit) {
+                              $isFull = true;
+                              $seatInfo = ' (Full - ' . $currentApplications . '/' . $seatLimit . ')';
+                          } else {
+                              $availableSeats = $seatLimit - $currentApplications;
+                              $seatInfo = ' (' . $availableSeats . ' seats available)';
+                          }
+                      }
+                  }
               ?>    
-              <option value="<?php echo $row['CourseName'];?>"><?php echo $row['CourseName'];?></option>
+              <option value="<?php echo $row['CourseName'];?>" <?php echo $isFull ? 'disabled' : '';?>><?php echo $row['CourseName'] . $seatInfo;?></option>
                   <?php } ?>  
    </select>
+   <small class="text-muted">Courses marked as "Full" are not available for new applications.</small>
     </div>
 </fieldset>
                    
@@ -487,20 +530,6 @@ if ($row['AdminStatus']==""){
 <td>   <input class="form-control white_bg" id="12thpercentage" name="12thpercentage" placeholder="Percentage"  type="text" required></td>
 <td>   <input class="form-control white_bg" id="12thstream" name="12thstream" placeholder="Stream"  type="text" required></td>
 </tr>
-<tr>
-<th>Graduation</th>
-<td>   <input class="form-control white_bg" id="graduation" name="graduation" placeholder="Board / University"  type="text"></td>
-<td>   <input class="form-control white_bg" id="graduationpyeaer" name="graduationpyeaer" placeholder="Year"  type="text"></td>
-<td>   <input class="form-control white_bg" id="graduationpercentage" name="graduationpercentage" placeholder="Percentage"  type="text"></td>
-<td>   <input class="form-control white_bg" id="graduationstream" name="graduationstream" placeholder="Stream"  type="text" ></td>
-</tr>
-<tr>
-<th>Post Graduation</th>
-<td>   <input class="form-control white_bg" id="postgraduation" name="postgraduation" placeholder="Board / University"  type="text" ></td>
-<td>   <input class="form-control white_bg" id="pgpyeaer" name="pgpyear" placeholder="Year"  type="text"></td>
-<td>   <input class="form-control white_bg" id="pgpercentage" name="pgpercentage" placeholder="Percentage"  type="text" ></td>
-<td>   <input class="form-control white_bg" id="pgstream" name="pgstream" placeholder="Stream"  type="text" ></td>
-</tr>
 </table>
 </div>
 </div>
@@ -534,46 +563,37 @@ if ($row['AdminStatus']==""){
     </div>
 </fieldset>                 
 </div>
-<div class="col-xl-6 col-lg-12">
-  <fieldset>
-  <h5>Graduation Certificate(if any)                </h5>
-   <div class="form-group">
-    <input class="form-control white_bg" id="graimage" name="graimage"  type="file">
-    </div>
-</fieldset>
- </div>
-                    </div>        
- <div class="row">
-<div class="col-xl-4 col-lg-12">
-  <fieldset>
-  <h5>Post Graduation Certificate(if any)                </h5>
-   <div class="form-group">
-    <input class="form-control white_bg" id="pgraimage" name="pgraimage"  type="file" >
-    </div>
-</fieldset>
 </div>
-</div>
+
 <div class="row" style="margin-top: 2%">
-  
-<div class="col-xl-12 col-lg-12"><h4 class="card-title"><b>Declartion</b></h4> <hr />
+  <div class="col-xl-12 col-lg-12">
+    <h4 class="card-title"><b>Declaration</b></h4>
+    <hr />
+  </div>
 </div>
+
+<div class="row">
+  <div class="col-xl-12 col-lg-12">
+    <div class="form-group">
+      <h5><b>I hereby state that the facts mentioned above are true to the best of my knowledge and belief.</b></h5>
+    </div>
+  </div>
 </div>
- <div class="row">
-<div class="col-xl-12 col-lg-12">
-<h5><b>I hereby state that the facts mentioned above are true to the best of my knowledge and belief.</b></h5>
- </div>
- </div>               
+
 <div class="row"> 
-<div class="col-xl-4 col-lg-12">
-<fieldset>
- <input class="form-control white_bg" id="signature" name="signature" placeholder="Signature"  type="text"> 
- </fieldset>  
-</div>
+  <div class="col-xl-6 col-lg-12">
+    <fieldset>
+      <h5>Signature</h5>
+      <div class="form-group">
+        <input class="form-control white_bg" id="signature" name="signature" placeholder="Enter your signature" type="text" required> 
+      </div>
+    </fieldset>  
+  </div>
 </div>
 <div class="row" style="margin-top: 2%">
-<div class="col-xl-6 col-lg-12">
-<button type="submit" name="submit" class="btn btn-info btn-min-width mr-1 mb-1">Submit</button>
-</div>
+  <div class="col-xl-12 col-lg-12 text-center">
+    <button type="submit" name="submit" class="btn btn-info btn-min-width mr-1 mb-1">Submit Application</button>
+  </div>
 </div>
  </div>
                 </div>

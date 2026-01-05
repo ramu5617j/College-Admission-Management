@@ -53,6 +53,16 @@
          
           </ul>
         </li>
+
+<li class=" nav-item"><a href="#"><i class="la la-money"></i><span class="menu-title" data-i18n="nav.footers.main">Fee Management</span></a>
+          <ul class="menu-content">
+            <li><a class="menu-item" href="verify-fees.php" data-i18n="nav.footers.footer_light">Verify Fees</a>
+            </li>
+            <li><a class="menu-item" href="bwdates-report-ds.php" data-i18n="nav.footers.footer_dark">Fee Reports</a>
+            </li>
+         
+          </ul>
+        </li>
         <li class=" nav-item"><a href="#"><i class="la la-download"></i><span class="menu-title" data-i18n="nav.footers.main">Pages</span></a>
           <ul class="menu-content">
             <li><a class="menu-item" href="aboutus.php" data-i18n="nav.footers.footer_light">About Us</a>

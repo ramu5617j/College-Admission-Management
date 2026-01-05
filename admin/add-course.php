@@ -10,7 +10,8 @@ if(isset($_POST['submit']))
   {
     $coursename=$_POST['coursename'];
      $coursedesc=$_POST['coursedesc'];
-    $query=mysqli_query($con, "insert into  tblcourse(CourseName,CourseDescription) value('$coursename','$coursedesc')");
+     $seatlimit=$_POST['seatlimit'];
+    $query=mysqli_query($con, "insert into  tblcourse(CourseName,CourseDescription,SeatLimit) value('$coursename','$coursedesc','$seatlimit')");
     if ($query) {
   
     echo '<script>alert("Course has been added.")</script>';
@@ -112,6 +113,11 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
                           <div class="form-group">
 
    <textarea class="form-control white_bg" name="coursedesc"></textarea>
+                          </div>
+                          <h5>Seat Limit
+                          </h5>
+                          <div class="form-group">
+  <input class="form-control white_bg" id="seatlimit" type="number" name="seatlimit" min="1" required placeholder="Enter maximum number of seats">
                           </div>
                         </fieldset>
                       </div>

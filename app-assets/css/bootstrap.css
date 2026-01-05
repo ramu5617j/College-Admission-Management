@@ -5,27 +5,27 @@
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
  */
 :root {
-  --blue: #1E9FF2;
-  --indigo: #6610f2;
-  --purple: #6f42c1;
-  --pink: #e83e8c;
-  --red: #FF4961;
-  --orange: #FF9149;
-  --yellow: #ffc107;
-  --green: #28D094;
-  --teal: #20c997;
-  --cyan: #666EE8;
+  --blue: #3B82F6;
+  --indigo: #6366F1;
+  --purple: #8B5CF6;
+  --pink: #EC4899;
+  --red: #EF4444;
+  --orange: #F97316;
+  --yellow: #F59E0B;
+  --green: #10B981;
+  --teal: #14B8A6;
+  --cyan: #06B6D4;
   --white: #fff;
-  --gray: #6B6F82;
-  --gray-dark: #464855;
-  --primary: #666EE8;
-  --secondary: #6B6F82;
-  --success: #28D094;
-  --info: #1E9FF2;
-  --warning: #FF9149;
-  --danger: #FF4961;
-  --light: #BABFC7;
-  --dark: #464855;
+  --gray: #6B7280;
+  --gray-dark: #374151;
+  --primary: #6366F1;
+  --secondary: #14B8A6;
+  --success: #10B981;
+  --info: #3B82F6;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --light: #F3F4F6;
+  --dark: #1F2937;
   --breakpoint-xs: 0;
   --breakpoint-sm: 576px;
   --breakpoint-md: 768px;

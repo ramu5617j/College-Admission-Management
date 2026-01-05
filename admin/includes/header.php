@@ -3,6 +3,8 @@
   <link rel="stylesheet" type="text/css" href="../app-assets/css/core/menu/menu-types/vertical-menu-modern.css">
   <link rel="stylesheet" type="text/css" href="../app-assets/css/core/colors/palette-gradient.css">
   <link rel="stylesheet" type="text/css" href="../app-assets/css/plugins/forms/extended/form-extended.css">
+  <!-- Custom Beautiful Theme -->
+  <link rel="stylesheet" type="text/css" href="../assets/css/custom-theme.css">
   
 
 
@@ -14,10 +16,9 @@
           <li class="nav-item mr-auto">
             <a class="navbar-brand" href="dashboard.php">
 
-              <h3 class="brand-text">ARC Admin</h3>
+              <h3 class="brand-text">VVIT Admin</h3>
             </a>
           </li>
-          <li class="nav-item d-none d-md-block float-right"><a class="nav-link modern-nav-toggle pr-0" data-toggle="collapse"><i class="toggle-icon ft-toggle-right font-medium-3 white" data-ticon="ft-toggle-right"></i></a></li>
           <li class="nav-item d-md-none">
             <a class="nav-link open-navbar-container" data-toggle="collapse" data-target="#navbar-mobile"><i class="la la-ellipsis-v"></i></a>
           </li>

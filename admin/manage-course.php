@@ -81,7 +81,9 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
                 <tr>
                   <th>S.NO</th>
                   <th>Course Name</th>
-              
+                  <th>Seat Limit</th>
+                  <th>Available Seats</th>
+                  <th>Filled Seats</th>
                    <th>Action</th>
                 </tr>
               </thead>
@@ -89,13 +91,34 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
 $ret=mysqli_query($con,"select * from tblcourse");
 $cnt=1;
 while ($row=mysqli_fetch_array($ret)) {
-
+    // Count applications for this course (including pending, selected, and rejected)
+    $courseName = $row['CourseName'];
+    $totalApplications = mysqli_query($con, "SELECT COUNT(*) as total FROM tbladmapplications WHERE CourseApplied = '$courseName'");
+    $appCount = mysqli_fetch_array($totalApplications);
+    $filledSeats = $appCount['total'];
+    
+    $seatLimit = $row['SeatLimit'] ? $row['SeatLimit'] : 'Not Set';
+    $availableSeats = ($row['SeatLimit'] !== null) ? ($row['SeatLimit'] - $filledSeats) : 'N/A';
+    
+    // Highlight if seats are full or nearly full
+    $seatStatus = '';
+    if ($row['SeatLimit'] !== null) {
+        if ($filledSeats >= $row['SeatLimit']) {
+            $seatStatus = ' style="color:red; font-weight:bold;"';
+        } elseif ($filledSeats >= ($row['SeatLimit'] * 0.9)) {
+            $seatStatus = ' style="color:orange; font-weight:bold;"';
+        }
+    }
 ?>
               
                 <tr>
                   <td><?php echo $cnt;?></td>
               
                   <td><?php  echo $row['CourseName'];?></td>
+                  
+                  <td><?php echo $seatLimit;?></td>
+                  <td<?php echo $seatStatus;?>><?php echo $availableSeats;?></td>
+                  <td><?php echo $filledSeats;?></td>
                 
                   <td><a href="edit-course.php?editid=<?php echo $row['ID'];?>"><i class="la la-edit"></i></a> |
                     <a href="manage-course.php?delid=<?php echo $row['ID'];?>" style="color:red" onclick="return confirm('Do you really want to delete this course?');"><i class="la la-trash"></i></a>

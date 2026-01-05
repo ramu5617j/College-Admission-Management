@@ -36,10 +36,15 @@ if (isset($_POST['login'])) {
   <link rel="stylesheet" type="text/css" href="../app-assets/vendors/css/forms/icheck/custom.css">
   <!-- END VENDOR CSS-->
   <!-- Favicons -->
-  <link rel="icon" href="../assets/images/favicon/favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png" type="image/x-icon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (2).png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (3).png">
+
+  <!-- <link rel="icon" href="../assets/images/favicon/favicon.ico" type="image/x-icon" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/favicon/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon/favicon-16x16.png"> -->
   <!-- BEGIN MODERN CSS-->
   <link rel="stylesheet" type="text/css" href="../app-assets/css/app.css">
   <!-- END MODERN CSS-->
@@ -61,23 +66,17 @@ if (isset($_POST['login'])) {
     <div class="navbar-wrapper">
       <div class="navbar-header">
         <ul class="nav navbar-nav flex-row">
-          <li class="nav-item mobile-menu d-md-none mr-auto"><a class="nav-link nav-menu-main menu-toggle hidden-xs" href="#"><i class="ft-menu font-large-1"></i></a></li>
           <li class="nav-item">
             <a class="navbar-brand" href="../index.php">
-
               <h3 class="brand-text">College Admission Management System | Admin login</h3>
             </a>
-          </li>
-          <li class="nav-item d-md-none">
-            <a class="nav-link open-navbar-container" data-toggle="collapse" data-target="#navbar-mobile"><i class="la la-ellipsis-v"></i></a>
           </li>
         </ul>
       </div>
       <div class="navbar-container">
-        <div class="collapse navbar-collapse justify-content-end" id="navbar-mobile">
+        <div class="navbar-nav justify-content-end">
           <ul class="nav navbar-nav">
             <li class="nav-item"><a class="nav-link mr-2 nav-link-label" href="../index.php"><i class="ficon ft-arrow-left"></i></a></li>
-
           </ul>
         </div>
       </div>
@@ -95,7 +94,7 @@ if (isset($_POST['login'])) {
               <div class="card border-grey border-lighten-3 m-0">
                 <div class="card-header border-0 pb-0">
                   <div class="card-title text-center">
-                    <h4 style="font-weight: bold"> ARC Admin Login</h4>
+                    <h4 style="font-weight: bold"> VVIT Admin Login</h4>
                   </div>
                   <h6 class="card-subtitle line-on-side text-muted text-center font-small-3 pt-2">
                     <span>Login</span>
@@ -155,7 +154,7 @@ if (isset($_POST['login'])) {
     </p>
   </footer>
   <!-- BEGIN VENDOR JS-->
-  <script src="/../app-assets/vendors/js/vendors.min.js" type="text/javascript"></script>
+  <script src="../app-assets/vendors/js/vendors.min.js" type="text/javascript"></script>
   <!-- BEGIN VENDOR JS-->
   <!-- BEGIN PAGE VENDOR JS-->
   <script src="../app-assets/vendors/js/forms/validation/jqBootstrapValidation.js" type="text/javascript"></script>

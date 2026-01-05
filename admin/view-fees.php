@@ -6,6 +6,27 @@ if (strlen($_SESSION['aid']==0)) {
   header('location:logout.php');
   } else{
 
+// Handle fee verification from this page
+if(isset($_POST['verify_fee'])) {
+    $fee_id = $_POST['fee_id'];
+    $verification_status = $_POST['verification_status'];
+    $verification_remark = $_POST['verification_remark'];
+    $admin_id = $_SESSION['aid'];
+    
+    if($verification_status == '1') {
+        $query = mysqli_query($con, "UPDATE tblfees SET IsVerified='1', VerifiedBy='$admin_id', VerificationDate=NOW(), VerificationRemark='$verification_remark' WHERE ID='$fee_id'");
+    } elseif($verification_status == '2') {
+        $query = mysqli_query($con, "UPDATE tblfees SET IsVerified='2', VerifiedBy='$admin_id', VerificationDate=NOW(), VerificationRemark='$verification_remark' WHERE ID='$fee_id'");
+    }
+    
+    if($query) {
+        echo "<script>alert('Fee verification updated successfully.');</script>";
+        echo "<script>window.location.href ='view-fees.php?docid=".$_GET['docid']."'</script>";
+    } else {
+        echo "<script>alert('Something went wrong. Please try again.');</script>";
+    }
+}
+
   ?>
 <!DOCTYPE html>
 <html class="loading" lang="en" data-textdirection="ltr">
@@ -62,6 +83,13 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
             </div>
           </div>
         </div>
+        <div class="content-header-right col-md-6 col-12">
+          <div class="btn-group float-md-right">
+            <a href="verify-fees.php" class="btn btn-info">
+              <i class="la la-check-circle"></i> Fee Verification
+            </a>
+          </div>
+        </div>
    
       </div>
       <div class="content-body">
@@ -87,7 +115,7 @@ while($row=mysqli_fetch_array($query)){
 <table class="table mb-0">
 <tr>
   <th>Payment Amount</th>
-  <td><?php echo $row['PaymentAmount'];?></td>
+  <td>₹<?php echo number_format($row['PaymentAmount']);?></td>
 </tr>
 <tr>
   <th>Mode of Payment</th>
@@ -101,7 +129,76 @@ while($row=mysqli_fetch_array($query)){
   <th>Date of Transaction</th>
   <td><?php echo $row['DateofTransaction'];?></td>
 </tr>
+<tr>
+  <th>Submission Date</th>
+  <td><?php echo date('d-m-Y H:i:s', strtotime($row['SubmissionDate']));?></td>
+</tr>
+<tr>
+  <th>Verification Status</th>
+  <td>
+    <?php 
+    if($row['IsVerified'] == 0 || $row['IsVerified'] == null) {
+        echo '<span class="badge badge-warning">Pending Verification</span>';
+    } elseif($row['IsVerified'] == 1) {
+        echo '<span class="badge badge-success">Verified</span>';
+    } elseif($row['IsVerified'] == 2) {
+        echo '<span class="badge badge-danger">Rejected</span>';
+    }
+    ?>
+  </td>
+</tr>
+<?php if($row['IsVerified'] != 0 && $row['IsVerified'] != null) { ?>
+<tr>
+  <th>Verified By</th>
+  <td>Admin ID: <?php echo $row['VerifiedBy'];?></td>
+</tr>
+<tr>
+  <th>Verification Date</th>
+  <td><?php echo date('d-m-Y H:i:s', strtotime($row['VerificationDate']));?></td>
+</tr>
+<?php if($row['VerificationRemark']) { ?>
+<tr>
+  <th>Verification Remarks</th>
+  <td><?php echo $row['VerificationRemark'];?></td>
+</tr>
+<?php } ?>
+<?php } ?>
 </table>
+
+<?php if($row['IsVerified'] == 0 || $row['IsVerified'] == null) { ?>
+<!-- Verification Form -->
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+        <h4 class="card-title">Verify Fee Payment</h4>
+    </div>
+    <div class="card-content">
+        <div class="card-body">
+            <form method="POST" action="">
+                <input type="hidden" name="fee_id" value="<?php echo $row['ID'];?>">
+                
+                <div class="form-group">
+                    <label><strong>Verification Decision:</strong></label>
+                    <select name="verification_status" class="form-control" required>
+                        <option value="">Select Decision</option>
+                        <option value="1">Verify Payment</option>
+                        <option value="2">Reject Payment</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label><strong>Verification Remarks:</strong></label>
+                    <textarea name="verification_remark" class="form-control" rows="3" placeholder="Enter your remarks about this verification..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" name="verify_fee" class="btn btn-primary">Submit Verification</button>
+                    <a href="verify-fees.php" class="btn btn-info">Go to Fee Verification Page</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
 
 
 

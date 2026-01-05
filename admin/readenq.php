@@ -6,6 +6,30 @@ if (strlen($_SESSION['aid']==0)) {
   header('location:logout.php');
   } else{
 
+// Handle delete enquiry
+if(isset($_GET['delid'])) {
+    $delid = $_GET['delid'];
+    $query = mysqli_query($con, "delete from tblcontact where ID='$delid'");
+    if($query) {
+        echo "<script>alert('Enquiry deleted successfully.');</script>";
+        echo "<script>window.location.href ='readenq.php'</script>";
+    } else {
+        echo "<script>alert('Something went wrong. Please try again.');</script>";
+        echo "<script>window.location.href ='readenq.php'</script>";
+    }
+}
+
+// Handle delete all read enquiries
+if(isset($_GET['deleteall'])) {
+    $query = mysqli_query($con, "delete from tblcontact where IsRead='1'");
+    if($query) {
+        echo "<script>alert('All read enquiries deleted successfully.');</script>";
+        echo "<script>window.location.href ='readenq.php'</script>";
+    } else {
+        echo "<script>alert('Something went wrong. Please try again.');</script>";
+        echo "<script>window.location.href ='readenq.php'</script>";
+    }
+}
 
 ?>
 <!DOCTYPE html>
@@ -63,6 +87,13 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
             </div>
           </div>
         </div>
+        <div class="content-header-right col-md-6 col-12">
+          <div class="btn-group float-md-right">
+            <a href="readenq.php?deleteall=1" onclick="return confirm('Are you sure you want to delete ALL read enquiries? This action cannot be undone.')" class="btn btn-danger">
+              <i class="la la-trash"></i> Delete All Read Enquiries
+            </a>
+          </div>
+        </div>
    
       </div>
       <div class="content-body">
@@ -82,8 +113,11 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
                <?php
 $ret=mysqli_query($con,"select * from tblcontact where IsRead='1'");
 $cnt=1;
-while ($row=mysqli_fetch_array($ret)) {
-
+$total_read = mysqli_num_rows($ret);
+if($total_read > 0) {
+    echo "<div class='alert alert-info'><strong>Total Read Enquiries: $total_read</strong></div>";
+    mysqli_data_seek($ret, 0); // Reset the result pointer to the beginning
+    while ($row=mysqli_fetch_array($ret)) {
 ?>
               
                <tr class="gradeX">
@@ -94,11 +128,18 @@ while ($row=mysqli_fetch_array($ret)) {
                                         <td>
                                             <span class="badge badge-primary"><?php echo $row['EnquiryDate'];?></span>
                                         </td>
-                                         <td><a href="view-enquiry.php?viewid=<?php echo $row['ID'];?>"><i class="la la-eye" aria-hidden="true"></i></a></td>
+                                         <td>
+                                            <a href="view-enquiry.php?viewid=<?php echo $row['ID'];?>" title="View Enquiry"><i class="la la-eye" aria-hidden="true"></i></a> &nbsp;
+                                            <a href="readenq.php?delid=<?php echo $row['ID'];?>" onclick="return confirm('Are you sure you want to delete this enquiry?')" title="Delete Enquiry" style="color: red;"><i class="la la-trash" aria-hidden="true"></i></a>
+                                         </td>
                 </tr>
          <?php 
 $cnt++;
-       } ?>
+    }
+} else {
+    echo "<tr><td colspan='5' class='text-center'><div class='alert alert-warning'>No read enquiries found.</div></td></tr>";
+}
+?>
    
 
 

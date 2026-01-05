@@ -35,6 +35,11 @@ if(isset($_POST['submit']))
   rel="stylesheet">
   <link href="https://maxcdn.icons8.com/fonts/line-awesome/1.1/css/line-awesome.min.css"
   rel="stylesheet">
+  <!-- Favicons -->
+  <link rel="icon" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png" type="image/x-icon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (1).png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (2).png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon/Gemini_Generated_Image_974frl974frl974f (3).png">
 
      <style>
     .errorWrap {
@@ -52,6 +57,38 @@ if(isset($_POST['submit']))
     border-left: 4px solid #5cb85c;
     -webkit-box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);
     box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);
+}
+
+/* Print Styles */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .printable, .printable * {
+        visibility: visible;
+    }
+    .printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+    .no-print {
+        display: none !important;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    th, td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
 }
     </style>
 
@@ -84,6 +121,13 @@ data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
    
       </div>
       <div class="content-body" id="exampl">
+        <div class="printable">
+        <!-- Print Header -->
+        <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px;">
+          <h2>VVIT - College Admission Management System</h2>
+          <h3>Fee Payment Receipt</h3>
+          <p>Date: <?php echo date('d-m-Y H:i:s'); ?></p>
+        </div>
         <!-- Input Mask start -->
    
         <!-- Formatter start -->
@@ -123,9 +167,41 @@ while($row=mysqli_fetch_array($query)){
   <th>Date of Transaction</th>
   <td><?php echo $row['DateofTransaction'];?></td>
 </tr>
+<tr>
+  <th>Submission Date</th>
+  <td><?php echo date('d-m-Y H:i:s', strtotime($row['SubmissionDate']));?></td>
+</tr>
+<tr>
+  <th>Verification Status</th>
+  <td>
+    <?php 
+    if($row['IsVerified'] == 0 || $row['IsVerified'] == null) {
+        echo '<span class="badge badge-warning">Pending Verification</span>';
+    } elseif($row['IsVerified'] == 1) {
+        echo '<span class="badge badge-success">Verified</span>';
+    } elseif($row['IsVerified'] == 2) {
+        echo '<span class="badge badge-danger">Rejected</span>';
+    }
+    ?>
+  </td>
+</tr>
+<?php if($row['IsVerified'] != 0 && $row['IsVerified'] != null) { ?>
+<tr>
+  <th>Verification Date</th>
+  <td><?php echo date('d-m-Y H:i:s', strtotime($row['VerificationDate']));?></td>
+</tr>
+<?php if($row['VerificationRemark']) { ?>
+<tr>
+  <th>Admin Remarks</th>
+  <td><?php echo $row['VerificationRemark'];?></td>
+</tr>
+<?php } ?>
+<?php } ?>
 </table>
-<div style="float:center; padding-top: 20px;">
-  <button class="btn btn-primary" style="cursor: pointer;"  OnClick="CallPrint(this.value)" >Print</button></div>
+<div style="text-align:center; padding-top: 20px;" class="no-print">
+  <button class="btn btn-primary" style="cursor: pointer;" onclick="window.print()">Print</button>
+</div>
+        </div>
 <?php } } else { ?>
 <form name="submit" method="post" enctype="multipart/form-data">        
         <section class="formatter" id="formatter">
@@ -226,16 +302,6 @@ while ($row=mysqli_fetch_array($ret)) {
   </div>
 <?php include('includes/footer.php');?>
  
-  <script>
-function CallPrint(strid) {
-var prtContent = document.getElementById("exampl");
-var WinPrint = window.open('', '', 'left=0,top=0,width=800,height=900,toolbar=0,scrollbars=0,status=0');
-WinPrint.document.write(prtContent.innerHTML);
-WinPrint.document.close();
-WinPrint.focus();
-WinPrint.print();
-}
-
 </body>
 </html>
 <?php  } ?>
